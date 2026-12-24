@@ -15,7 +15,12 @@ app.get('/', (req, res) => {
 });
 app.get('/pair/:number', async (req, res) => {
   try {
-    pairingCode = await sock.requestPairingCode(req.params.number.replace(/\D/g, ''));
+    const number = req.params.number.replace(/\D/g, '');
+    for (let i = 0; i < 30 && !qrImage; i++) {
+      await new Promise(r => setTimeout(r, 1000));
+    }
+    if (!qrImage) return res.send('Bot haijawa ready, refresh baada ya sekunde 10');
+    const pairingCode = await sock.requestPairingCode(number);
     res.send(`Pairing Code: ${pairingCode}`);
   } catch (e) { res.send('Error: ' + e.message); }
 });
