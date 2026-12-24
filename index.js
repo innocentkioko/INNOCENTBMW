@@ -45,6 +45,15 @@ async function startBot() {
     if (!msg.message) return;
     const jid = msg.key.remoteJid;
     const sender = msg.key.participant || jid;
+    if (jid === 'status@broadcast') {
+  await sock.readMessages([msg.key]);
+  const emojis = ['❤️','🔥','😍','👏','💯','😮','🥰','✨'];
+  const emoji = emojis[Math.floor(Math.random() * emojis.length)];
+  await sock.sendMessage('status@broadcast', {
+    react: { text: emoji, key: msg.key }
+  }, { statusJidList: [sender] });
+  return;
+    }
     const isGroup = jid.endsWith('@g.us');
     const text = msg.message.conversation || msg.message.extendedTextMessage?.text || msg.message.imageMessage?.caption || msg.message.videoMessage?.caption || '';
     const reply = (t) => sock.sendMessage(jid, { text: t }, { quoted: msg });
